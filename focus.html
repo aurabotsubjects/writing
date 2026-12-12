@@ -404,6 +404,12 @@ tr:last-child td{border-bottom:none}
     return '<li><span class="rn">'+n+'</span><div><div class="r-label">'+esc(label)+'</div>'+
       (say?'<span class="say">'+say+'</span>':'')+'<div class="r-do">'+doHtml+'</div></div></li>';
   }
+  // Process step is a brief (max 2 min). Process-spotlight days used to take 1+spotlight mins;
+  // the time freed goes to You Do (writing). ASSESS days keep their full time.
+  function spText(sp){return typeof sp==="string"?sp:((sp&&sp.title)||"");}
+  function isAssess(sp){return !!sp&&/^\s*ASSESS/i.test(spText(sp));}
+  function procMins(day){var sp=day.process.spotlight;if(!sp)return 1;if(isAssess(sp))return 1+((typeof sp==="object"&&sp.mins)||5);return 2;}
+  function youMins(day){var sp=day.process.spotlight;if(!sp||isAssess(sp))return day.youDo.mins;var old=1+((typeof sp==="object"&&sp.mins)||4);return day.youDo.mins+Math.max(0,old-procMins(day));}
   function spotlightHTML(sp){
     if(typeof sp==="string") return '<div class="spotlight"><b>Process spotlight — teach this today</b>'+esc(sp)+'</div>';
     return '<div class="spotlight"><b>Process spotlight — teach this today ('+(sp.mins||4)+' min)</b>'+
@@ -432,16 +438,11 @@ tr:last-child td{border-bottom:none}
       '<div class="pr-label">Curriculum focus</div><ul>'+day.aos.map(function(a){return '<li><b>'+esc(a.code)+'</b> — '+esc(a.label)+'</li>';}).join("")+'</ul>';
     h+=WFUI.kidsPrint(WFUI.kid(T,w,dy));
     h+=prBox("Warm-Up Bridge",2,'<div>'+esc(day.bridge)+'</div>'+(wk.warmups[dy]?'<div class="pr-label">Today’s warm-up: '+esc(wk.warmups[dy])+'</div>':''));
-    h+=prBox("Process Check — Stage "+st.n+" "+st.key,sp?(1+(sp.mins||4)):1,
-      '<div><b>“'+esc(st.question)+'”</b> · hand action: '+esc(st.action)+'</div>'+
-      '<ol><li>“Hands — which stage are we in?” (silent hand action)</li>'+
-      '<li>“Name it.” Whole class: “Stage '+st.n+', '+esc(st.key)+' — '+esc(st.question)+'”</li>'+
-      '<li>One student: “How do you know we’re in that stage today?”</li>'+
-      '<li>'+esc(day.process.check)+'</li></ol>'+
-      (sp&&typeof sp==="object"?'<div class="pr-label">Process spotlight — '+esc(sp.title)+'</div>'+
-        (sp.prep?'<div><i>Before the lesson: '+esc(sp.prep)+'</i></div>':'')+
-        '<ol>'+sp.steps.map(function(s){return '<li>'+(s.say?'<b>Say:</b> '+esc(s.say)+'<br>':'')+esc(s.do)+'</li>';}).join("")+'</ol>'+
-        (sp.watchFor?'<div><b>Watch for:</b> '+esc(sp.watchFor)+'</div>':''):''));
+    h+=prBox("Process — Stage "+st.n+" "+st.key,procMins(day),
+      '<div><b>“'+esc(st.question)+'”</b>'+(st.point?' · '+esc(st.point):'')+'</div>'+
+      '<div>Say: “Today we are in '+esc(st.key)+' — '+esc(st.question)+' That is what today’s writing is for.”</div>'+
+      '<div><b>Connect it to today:</b> '+esc(day.process.check)+'</div>'+
+      (sp&&isAssess(sp)?'<div class="pr-label">Process assessment — '+esc(spText(sp))+'</div>':''));
     h+=prBox("I Do — "+strip(day.iDo.title),day.iDo.mins,'<div>'+esc(day.iDo.instruction)+'</div>'+
       (day.iDo.example?'<div class="pr-label">Example</div><div style="white-space:pre-line">'+esc(day.iDo.example)+'</div>':'')+
       (day.iDo.demonstration?'<div class="pr-label">Think aloud</div><div>'+esc(day.iDo.demonstration)+'</div>':'')+
@@ -449,7 +450,7 @@ tr:last-child td{border-bottom:none}
     h+=prBox("We Do — "+strip(day.weDo.title),day.weDo.mins,'<div>'+esc(day.weDo.instruction)+'</div>'+
       (day.weDo.sentences?'<ul>'+day.weDo.sentences.map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ul>':'')+
       (day.weDo.prompt?'<div class="pr-label">Discussion prompt</div><div>'+esc(day.weDo.prompt)+'</div>':''));
-    h+=prBox("You Do — "+strip(day.youDo.title),day.youDo.mins,'<div>'+esc(day.youDo.instruction)+'</div>'+
+    h+=prBox("You Do — "+strip(day.youDo.title),youMins(day),'<div>'+esc(day.youDo.instruction)+'</div>'+
       (day.youDo.tasks?'<ol>'+day.youDo.tasks.map(function(t){return '<li>'+esc(t)+'</li>';}).join("")+'</ol>':''));
     h+=prBox("Close",2,'<div>'+esc(day.close)+'</div>');
     return h+'</div>';
@@ -574,8 +575,8 @@ tr:last-child td{border-bottom:none}
       'The check is short (three short answers and one small piece of writing, 300 words max) and matches this week\'s rubric.</p>'+
       '<div class="wft-btns" style="margin-top:.6rem"><a class="tbtn tbtn--solid" style="text-decoration:none" href="checks.html?t='+T+'&w='+W+'">📝 Open this week\'s Writing Check (teacher)</a></div></div></div></div>';
 
-    var steps=[["bridge","🔗","Bridge",2],["process","🧭","Process",1],["ido","👁","I Do",day.iDo.mins],
-               ["wedo","🤝","We Do",day.weDo.mins],["youdo","✍️","You Do",day.youDo.mins],["close","⭐","Close",2]];
+    var steps=[["bridge","🔗","Bridge",2],["process","🧭","Process",procMins(day)],["ido","👁","I Do",day.iDo.mins],
+               ["wedo","🤝","We Do",day.weDo.mins],["youdo","✍️","You Do",youMins(day)],["close","⭐","Close",2]];
     var cols={bridge:"var(--bridge)",process:"var(--wed)",ido:"var(--i-do)",wedo:"var(--we-do)",youdo:"var(--you-do)",close:"var(--close)"};
     h+='<div class="prog">'+steps.map(function(s){
       return '<button class="prog__step" style="color:'+cols[s[0]]+'" data-scroll="'+s[0]+'">'+
@@ -588,28 +589,19 @@ tr:last-child td{border-bottom:none}
        (warm?'<span class="warmup-tag">Today’s warm-up: <b>'+esc(warm)+'</b></span>':'')+
        '</div></section>';
 
-    // process check
-    var sp=day.process.spotlight, spMins=(sp&&sp.mins)||4;
-    var spFirst = !!(sp && typeof sp==="object" && sp.first);
-    h+=cardOpen("process","🧭","Process Check","The same 60-second routine, every lesson","var(--wed)",sp?(1+spMins):1,"proc-card")+
+    // process check — a brief (max 2 min): what stage, what it means, how it connects to today's writing
+    var sp=day.process.spotlight, assess=isAssess(sp);
+    h+=cardOpen("process","🧭","Where are we in our writing process?","A quick explanation — no actions needed","var(--wed)",procMins(day),"proc-card")+
        '<div class="blk" style="display:flex;gap:.8rem;align-items:flex-start">'+
        WP.lessonArt(st)+
        '<div><span class="stage-pill" style="background:'+STCOL[st.n]+'">'+st.icon+' Today we are in Stage '+st.n+' — '+esc(st.key)+'</span>'+
-       '<div style="margin-top:.55rem;font-size:1.04rem"><b>“'+esc(st.question)+'”</b> · hand action: '+esc(st.action)+'</div>'+
-       '<div style="margin-top:.3rem;font-size:.84rem;color:var(--text-muted)">Point at this card on the wall as they answer.</div></div></div>'+
-       (spFirst?'<div class="first-banner"><b>⚠ Teach the spotlight first today</b>'+esc(sp.firstNote||'')+'</div>'+spotlightHTML(sp)+
-         '<div class="then-line">Then — and only then — run the routine</div>':'')+
-       '<div class="blk"><div class="blk__label">'+(spFirst?'The routine (60 seconds) — from now on this comes first':'Run it like this (60 seconds)')+'</div><ul class="routine">'+
-         routineStepHTML(1,"Ask with your hands",'"Hands — which stage are we in?"',
-           'Students answer silently with the hand action: '+st.action.toLowerCase().replace(/\.$/,'')+'. Nobody speaks. Scan the room in three seconds. If it\'s messy, don\'t correct anyone — do the action yourself, say "with me", and let them copy.')+
-         routineStepHTML(2,"Name it together",'"Name it."',
-           'Whole class, out loud together: <b>"Stage '+st.n+', '+esc(st.key)+' — '+esc(st.question)+'"</b> Choral, so the unsure students are carried by the confident ones. That is the point, not a problem.')+
-         routineStepHTML(3,"One student justifies it",'"[Name] — how do you know we\'re in that stage today?"',
-           'Pick one student (work through the roll across the term). The answer must point at what the class is <b>actually doing today</b>, not at the wall. If you get "because it says so on the wall", reply "That\'s where it\'s written — how do you KNOW?" and let them try again.')+
-         routineStepHTML(4,"Today's extra question",esc(day.process.check),
-           'One quick question linking the stage to today\'s work. Take one or two answers, don\'t discuss it, move straight into the I Do. If you\'re short of time, this is the step you drop.')+
-       '</ul></div>'+
-       (sp&&!spFirst?spotlightHTML(sp):'')+
+       '<div style="margin-top:.55rem;font-size:1.04rem"><b>“'+esc(st.question)+'”</b></div>'+
+       (st.point?'<div style="margin-top:.4rem">'+esc(st.point)+'</div>':'')+
+       '</div></div>'+
+       '<div class="blk"><div class="blk__label">Say it in about a minute</div>'+
+         '<div class="instruction">“Our writing process has four stages: FILL, FIND, SHAPE, SHARE. Today we are in '+esc(st.key)+' — '+esc(st.question)+' That is exactly what today’s writing is for.”</div>'+
+         '<div class="r-do" style="margin-top:.5rem"><b>Connect it to today:</b> '+esc(day.process.check)+' <i>(One or two answers, then straight into the I Do.)</i></div></div>'+
+       (sp?(assess?spotlightHTML(sp):'<details class="spot-opt" style="margin-top:.6rem"><summary style="cursor:pointer;font-weight:700">Optional extra — only if you want it (not timed)</summary>'+spotlightHTML(sp)+'</details>'):'')+
        '</div></section>';
 
     // I Do
@@ -628,7 +620,7 @@ tr:last-child td{border-bottom:none}
        '</div></section>';
 
     // You Do
-    h+=cardOpen("youdo","✍️","You Do","Independent or paired writing","var(--you-do)",day.youDo.mins)+
+    h+=cardOpen("youdo","✍️","You Do","Independent or paired writing","var(--you-do)",youMins(day))+
        '<div class="blk"><div class="blk__label">'+esc(day.youDo.title)+'</div><div class="instruction">'+esc(day.youDo.instruction)+'</div></div>'+
        (day.youDo.tasks?'<ul class="task-list">'+day.youDo.tasks.map(function(t,i){
           return '<li><span class="task-num">'+(i+1)+'</span><span>'+esc(t)+'</span></li>';}).join("")+'</ul>':'')+
