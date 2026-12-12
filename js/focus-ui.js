@@ -130,7 +130,7 @@
       k.s.map(function(x){return '<div class="it rv"><i>✔</i><span>'+esc(x)+'</span></div>';}).join("")+'</div>'});
     if(k.d&&k.d.length) S.push({c:BLUE,html:'<div class="s-head">WHAT WE WILL DO TODAY</div><div class="s-list">'+
       k.d.map(function(x,i){return '<div class="it rv" style="--c:'+[BLUE,GREEN,ORANGE,ORANGE,ORANGE][i]+'"><i>'+(i+1)+'</i><span>'+esc(x)+'</span></div>';}).join("")+'</div>'});
-    S.push({c:st.colour,html:'<div class="s-here"><div class="big">HANDS UP!</div><div class="sub">Which stage are we in?</div>'+
+    S.push({c:st.colour,html:'<div class="s-here"><div class="big">WHERE ARE WE?</div><div class="sub">Our writing process stage today</div>'+
       '<div class="ans rv" style="background:'+st.colour+'">STAGE '+st.n+' · '+st.key+'</div><div class="sub rv">“'+esc(st.question)+'”</div></div>'});
     var sc=((window.__WF_SCRIPT||{})[T]||{})[W]; sc=sc&&sc[D];
     function say(t){return t?'<div class="tsay rv"><b>TEACHER</b><span>'+esc(t)+'</span></div>':'';}
