@@ -71,6 +71,9 @@ textarea:focus{outline:4px solid rgba(59,130,246,.35)}
 .rev p{white-space:pre-wrap}
 .rev .empty{color:var(--bad);font-weight:700}
 .big-done{text-align:center}
+.opts{display:grid;gap:.7rem}
+.opts button{text-align:left;padding:.9rem 1rem;border:3px solid var(--line);border-radius:16px;background:#fff;font-weight:700;box-shadow:0 4px 0 var(--line)}
+.opts button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .big-done .e{font-size:5rem;animation:bounce 1s infinite alternate}
 @keyframes bounce{to{transform:translateY(-12px) rotate(8deg)}}
 .cf{position:fixed;width:12px;height:16px;border-radius:3px;z-index:50;pointer-events:none}
@@ -85,6 +88,7 @@ textarea:focus{outline:4px solid rgba(59,130,246,.35)}
 <script src="firebase-config.js"></script>
 <script src="checks-t12.js"></script>
 <script src="checks-t34.js"></script>
+<script src="quiz-data.js"></script>
 <script type="module">
 import { openDB, sha, countWords } from "./js/check-db.js";
 const $ = s => document.querySelector(s);
@@ -115,6 +119,7 @@ function screenCode(msg){
     if (!meta || !meta.open) { $("#err").textContent = "Hmm, that code isn't open. Check the board."; $("#go").disabled = false; return; }
     test = ((window.__WF_CHECK||{})[meta.T]||{})[meta.W];
     if (!test) { $("#err").textContent = "This week's check couldn't load. Tell your teacher."; return; }
+    if (meta.mode === "quiz" && !(window.QUIZ_DATA||{})[meta.T+"-"+meta.W]) { $("#err").textContent = "This week's quiz couldn't load. Tell your teacher."; return; }
     screenNames();
   };
   $("#go").onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
@@ -124,7 +129,8 @@ function screenCode(msg){
 async function screenNames(){
   const subs = await db.get(db.root + code + "/subs") || {};
   const roster = Object.entries(meta.roster || {}).sort((a,b) => a[1].n.localeCompare(b[1].n));
-  app.innerHTML = `<div class="card"><h1>Find your name</h1><p class="sub">Term ${meta.T} · Week ${meta.W} · ${esc(test.t)}</p>
+  (meta.done || []).forEach(id => subs[id] = { status: "in" });
+  app.innerHTML = `<div class="card"><h1>Find your name</h1><p class="sub">Term ${meta.T} · Week ${meta.W} · ${meta.mode === "quiz" ? "Quiz" : esc(test.t)}</p>
     <div class="names">${roster.map(([id,s]) => `<button data-id="${id}" class="${subs[id]&&subs[id].status==="in"?"done":""}">${esc(s.n)}<small>${subs[id]&&subs[id].status==="in"?"handed in ✓":"Group "+esc(s.g||"")}</small></button>`).join("")}</div>
     <div class="nav"><button class="btn ghost" id="back">← Back</button></div></div>`;
   $("#back").onclick = () => screenCode();
@@ -154,11 +160,45 @@ function screenPin(){
   $("#back").onclick = screenNames;
 }
 
+/* ---------- the 16-question quiz (marked on the teacher's computer) ---------- */
+async function startQuiz(online){
+  const qs = window.QUIZ_DATA[meta.T+"-"+meta.W], key = LKEY() + "-quiz", path = db.root + code + "/subs/" + sid;
+  let picks = {};
+  try { picks = JSON.parse(localStorage.getItem(key) || "null") || {}; } catch(e) {}
+  Object.assign(picks, online?.picks || {});
+  db.update(path, { status: "writing", at: Date.now() }).catch(()=>{});
+  const show = i => {
+    if (i >= qs.length) return finish();
+    const q = qs[i];
+    app.innerHTML = `<div class="card"><div class="part">Question ${i+1} of ${qs.length}</div><div class="meter" style="margin-bottom:1rem"><i style="width:${i/qs.length*100}%"></i></div>
+      <div class="q">${esc(q.q)}</div><div class="opts">${q.options.map((o,k) => `<button data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`;
+    app.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+      picks[i] = +b.dataset.k;
+      try { localStorage.setItem(key, JSON.stringify(picks)); } catch(e) {}
+      db.update(path, { status: "writing", picks, at: Date.now() }).catch(()=>{});
+      show(i+1);
+    });
+  };
+  const finish = async () => {
+    app.innerHTML = `<div class="card"><h2>Sending…</h2><div class="err" id="err"></div></div>`;
+    const send = async () => {
+      try { await db.set(path, { status: "in", picks, at: Date.now() });
+        const right = qs.filter((q,i) => picks[i] === q.correct).length;
+        app.innerHTML = `<div class="card big-done"><div class="e">🎉</div><h1>${right} out of ${qs.length}!</h1><p style="font-size:1.15rem">Ka pai, ${esc(meta.roster[sid].n)}. Your teacher has your score.</p></div>`; confetti();
+      } catch(e) { app.innerHTML = `<div class="card"><h2>It didn't send</h2><p>Check the Wi-Fi. Your answers are still saved.</p><button class="btn go" id="retry">Try again</button></div>`; $("#retry").onclick = send; }
+    };
+    send();
+  };
+  let start = 0; while (start < qs.length && picks[start] !== undefined) start++;
+  show(start);
+}
+
 /* ---------- 4. the check ---------- */
 async function startTest(){
   $("#who").textContent = meta.roster[sid].n;
   const online = await db.get(db.root + code + "/subs/" + sid);
-  if (online && online.status === "in") return screenDone(true);
+  if ((online && online.status === "in") || (meta.done || []).includes(sid)) return screenDone(true);
+  if (meta.mode === "quiz") return startQuiz(online);
   ans = loadLocal() || (online && online.a ? { a: online.a, ticks: online.ticks || [] } : null) || { a: ["","","",""], ticks: [] };
   step = 0; screenIntro();
   db.update(db.root + code + "/subs/" + sid, { status: "writing", at: Date.now() }).catch(()=>{});

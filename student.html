@@ -472,7 +472,7 @@ async function submitAnswer(index, choiceIdx, btnEl){
   const finished = newIndex >= questions.length;
 
   update(ref(db, "rooms/" + roomCode + "/players/" + playerId), {
-    score: newScore, questionIndex: newIndex, finished, lastUpdate: Date.now()
+    score: newScore, questionIndex: newIndex, finished, lastUpdate: Date.now(), ["a" + index]: isCorrect ? 1 : 0
   });
 
   setTimeout(() => {
