@@ -21,6 +21,7 @@ a{color:var(--a)}
 .tabs{display:flex;gap:.4rem;margin-left:auto;flex-wrap:wrap}
 .tab{font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;padding:.5rem .9rem;border:2.5px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 3px 0 var(--ink)}
 .tab.on{background:var(--ink);color:#fff}
+.wrap.wide{max-width:none}
 .wrap{max-width:1150px;margin:0 auto;padding:1.4rem 1.4rem 5rem}
 .card{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:1.2rem 1.4rem;margin-bottom:1.3rem}
 h1{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.9rem;line-height:1.1;margin-bottom:.4rem}
@@ -54,6 +55,32 @@ th{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut
 .wk h3{margin-top:0}
 .chart{width:100%;height:auto;background:#fff;border:2px solid #e2ded3;border-radius:12px}
 .hidden{display:none!important}
+/* class spreadsheet */
+.pl{display:inline-block;font:inherit;font-size:.82rem;font-weight:700;border-radius:20px;padding:.2rem .7rem;border:1.5px solid rgba(20,18,31,.25);background:#EEF0F4;white-space:nowrap}
+select.pl{padding:.25rem .4rem;width:7.6rem;border-radius:20px;border-width:1.5px;border-color:rgba(20,18,31,.25);cursor:pointer}
+input.pl[type=number]{width:4rem;text-align:center}
+.pl.v-D{background:var(--D)} .pl.v-A{background:var(--A)} .pl.v-F{background:var(--F)} .pl.v-N{background:var(--N)} .pl.v-ABS{background:#fff;border-style:dashed}
+.sheetwrap{display:flex;gap:.8rem;align-items:flex-start}
+.sheetwrap aside{width:11rem;flex:none;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:.8rem}
+.sheetwrap aside select{width:100%;margin:.4rem 0;padding:.3rem}
+.sheetwrap aside a{display:block;padding:.15rem 0;border-bottom:1px solid #eee}
+.sheetwrap aside p{font-size:.75rem;margin-top:.5rem}
+.scroll{flex:1;overflow:auto;max-height:70vh;background:#fff;border:2.5px solid var(--ink);border-radius:14px}
+table.sheet{border-collapse:separate;border-spacing:0;width:auto;min-width:100%}
+.sheet th,.sheet td{border-right:1px solid #e2ded3;border-bottom:1px solid #e2ded3;padding:.3rem .35rem;text-align:center;vertical-align:middle;background:#fff}
+.sheet thead th{background:#F6D5DC;color:var(--ink);letter-spacing:0;text-transform:none;font-size:.82rem}
+.sheet thead{position:sticky;top:0;z-index:3}
+.sheet .name{position:sticky;left:0;z-index:2;text-align:left;min-width:10rem;font-size:.9rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+.sheet small{display:block;font-weight:400;font-size:.68rem;line-height:1.2;max-width:8rem;margin:0 auto}
+.sheet small.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sheet th.wkh input,.sheet th.wkh select{font-size:.8rem;padding:.15rem .3rem;border-width:1.5px}
+.sheet th.wkh small{max-width:none}
+.sheet .first{border-left:3px solid var(--ink)}
+.sheet .note-in{width:14rem;font-size:.85rem;padding:.2rem .4rem}
+.sheettabs{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.6rem}
+.sheettabs button{font-weight:800;font-size:.85rem;padding:.45rem .9rem;border:2.5px solid var(--ink);border-radius:0 0 12px 12px;background:#fff}
+.sheettabs button.on{background:#F6D5DC}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:0 1.3rem}
 .lock{max-width:640px;margin:3rem auto}
 .choice{display:grid;gap:.8rem;margin:1rem 0}
 .choice button{text-align:left;padding:1rem 1.1rem;border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 4px 0 var(--ink)}
@@ -72,9 +99,14 @@ th{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut
   .lc{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
   .lc>div{border:2px dashed #000;border-radius:8px;padding:6mm;break-inside:avoid}
   .slip{border:2px solid #000;border-radius:8px;padding:5mm;margin-bottom:6mm;break-inside:avoid}
-  .lv{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lv,.pl{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pa .card{box-shadow:none;border-width:1px;padding:4mm;margin-bottom:4mm}
+  .pa .charts{display:block} .pa .charts .card{break-inside:avoid} .pa .chart{max-width:160mm} .pa tr{break-inside:avoid}
+  .printsheet table.sheet{font-size:6.5pt;min-width:0} .printsheet .sheet th,.printsheet .sheet td{padding:1px 2px;min-width:0;border:1px solid #999;position:static}
+  .printsheet .sheet thead{position:static} .printsheet .sheet small{font-size:5.5pt}
+  .printsheet .lv{min-width:0;height:auto;padding:0 3px;border-width:1px;font-size:6.5pt}
 }
-@media (max-width:800px){.grid2{grid-template-columns:1fr}}
+@media (max-width:800px){.grid2,.charts{grid-template-columns:1fr}.sheetwrap{display:block}.sheetwrap aside{width:auto;margin-bottom:.8rem}}
 </style>
 </head>
 <body>
@@ -83,6 +115,7 @@ th{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut
     <button class="tab" data-v="friday">Friday check</button>
     <button class="tab" data-v="class">Class & logins</button>
     <button class="tab" data-v="results">Claude & results</button>
+    <button class="tab" data-v="sheet">Spreadsheet</button>
     <button class="tab" data-v="progress">Progress</button>
     <button class="tab" data-v="data">My data</button>
     <button class="tab" id="lockBtn" title="Lock the app">🔒</button>
@@ -97,8 +130,11 @@ th{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut
 <script src="focus-rubric-t34.js"></script>
 <script src="checks-t12.js"></script>
 <script src="checks-t34.js"></script>
+<script src="quiz-data.js"></script>
 <script type="module">
 import { openDB, sha, countWords } from "./js/check-db.js";
+import * as TR from "./js/tracker.js";
+import { exportExcel } from "./js/xlsx-export.js";
 const $ = s => document.querySelector(s), app = $("#app");
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const LV = {D:"Developing",A:"Achieved",F:"Flying",N:"Not enough evidence"}, LVN = {D:1,A:2,F:3};
@@ -213,7 +249,13 @@ async function start(){
   go(cls.students.length ? "friday" : "class");
 }
 function go(v, arg){ view = v; document.querySelectorAll(".tab[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  ({ friday, class: classView, results, progress, data: dataView })[v](arg); window.scrollTo(0,0); }
+  app.classList.toggle("wide", v === "sheet");
+  ({ friday, class: classView, results, sheet, progress, data: dataView })[v](arg); window.scrollTo(0,0); }
+function trackerCtx(){ return { app, store, students: [...cls.students].sort((a,b) => a.n.localeCompare(b.n)), printHTML, evidenceHTML,
+  openStudent: id => { history.replaceState(null, "", "#report=" + id); go("progress", id); },
+  back: () => { history.replaceState(null, "", location.pathname + location.search); go("sheet"); },
+  exportExcel: data => exportExcel(data, [...cls.students].sort((a,b) => a.n.localeCompare(b.n))) }; }
+function sheet(){ return cls.students.length ? TR.sheetView(trackerCtx()) : classView(); }
 async function saveClass(){ await store.write("class.json", cls); }
 
 /* =====================================================================
@@ -234,13 +276,13 @@ function classView(){
       <td><b style="font-size:1.1rem;letter-spacing:.1em">${s.pin}</b> <button class="btn ghost" style="padding:.2rem .5rem;font-size:.75rem" data-np="${i}">new</button></td>
       <td class="sub">${s.id}</td><td><button class="btn ghost" style="padding:.2rem .6rem" data-del="${i}" title="Remove">✕</button></td></tr>`).join("")}</table>` : `<p class="sub">No students yet — add their names above.</p>`}</div>`;
   $("#add").onclick = async () => { const names = $("#names").value.split("\n").map(s => s.trim()).filter(Boolean);
-    let n = S.reduce((m, s) => Math.max(m, +s.id.slice(1)), 0);
+    let n = Math.max(cls.lastId || 0, S.reduce((m, s) => Math.max(m, +s.id.slice(1)), 0));
     names.forEach(nm => { n++; const a = S.filter(s => s.g === "A").length, b = S.length - a; S.push({ id: "s" + String(n).padStart(2,"0"), n: nm, g: a <= b ? "A" : "B", pin: newPin() }); });
-    await saveClass(); classView(); };
+    cls.lastId = n; await saveClass(); classView(); };
   app.querySelectorAll(".nm").forEach(e => e.onchange = async () => { S[e.dataset.i].n = e.value.trim(); await saveClass(); });
   app.querySelectorAll(".gp").forEach(e => e.onchange = async () => { S[e.dataset.i].g = e.value; await saveClass(); });
   app.querySelectorAll("[data-np]").forEach(e => e.onclick = async () => { S[e.dataset.np].pin = newPin(); await saveClass(); classView(); });
-  app.querySelectorAll("[data-del]").forEach(e => e.onclick = async () => { if (!confirm("Remove " + S[e.dataset.del].n + "? Their past results stay in your files.")) return; S.splice(e.dataset.del, 1); await saveClass(); classView(); });
+  app.querySelectorAll("[data-del]").forEach(e => e.onclick = async () => { cls.lastId = Math.max(cls.lastId || 0, ...S.map(s => +s.id.slice(1))); if (!confirm("Remove " + S[e.dataset.del].n + "? Their past results stay in your files.")) return; S.splice(e.dataset.del, 1); await saveClass(); classView(); });
   const rg = $("#regroup"); if (rg) rg.onclick = async () => { S.sort((a,b) => a.n.localeCompare(b.n)).forEach((s,i) => s.g = i % 2 ? "B" : "A"); await saveClass(); classView(); };
   const cd = $("#cards"); if (cd) cd.onclick = () => printHTML(`<div class="pa"><div class="lc">${S.map(s => `<div><div style="font-size:9pt;letter-spacing:.12em;text-transform:uppercase">Friday Writing Check · login card</div>
       <div style="font-size:22pt;font-weight:800;margin:3mm 0">${esc(s.n)}</div><div>My PIN: <b style="font-size:20pt;letter-spacing:.2em">${s.pin}</b></div>
@@ -251,7 +293,8 @@ function studentURL(){ return new URL("test.html", location.href).href.split("?"
 /* =====================================================================
    FRIDAY: open a check, watch it live, collect into the folder
    ===================================================================== */
-const live = { code: null, unsub: null, T: 0, W: 0, subs: {} };
+const live = { code: null, unsub: null, T: 0, W: 0, subs: {}, mode: "check" };
+const QUIZ = (T,W) => (window.QUIZ_DATA || {})[T + "-" + W];
 function pickTW(){ const p = new URLSearchParams(location.search); const last = JSON.parse(localStorage.getItem("wc-tw") || "null") || {T:1,W:1};
   return { T: +(p.get("t") || last.T), W: +(p.get("w") || last.W) }; }
 async function friday(){
@@ -261,7 +304,7 @@ async function friday(){
     const c = CHECK(T,W), r = RUB(T,W), rec = await store.read("checks/" + tid(T,W) + ".json");
     const sessions = (await store.read("sessions.json")) || { open: [] };
     const A = cls.students.filter(s => s.g === "A"), B = cls.students.filter(s => s.g === "B");
-    app.innerHTML = `${sessions.open.length && !live.code ? `<div class="note"><b>A check is still open online</b> (code ${sessions.open.map(o => esc(o.code) + " · " + tid(o.T,o.W)).join(", ")}). <button class="btn" id="resume" style="margin-left:.5rem">Resume it</button></div>` : ""}
+    app.innerHTML = `${sessions.open.length && !live.code ? `<div class="note"><b>A check is still open online</b> (code ${sessions.open.map(o => esc(o.code) + " · " + tid(o.T,o.W) + (o.mode === "quiz" ? " quiz" : "")).join(", ")}). <button class="btn" id="resume" style="margin-left:.5rem">Resume it</button></div>` : ""}
     <div class="card"><div class="row" style="justify-content:space-between"><div><h1>Friday Writing Check</h1><p class="sub">${TERMS[T]} · Week ${W} · <b>${esc(c ? c.t : "")}</b></p></div>
       <div class="row"><select id="sT">${[1,2,3,4].map(t => `<option value="${t}" ${t===T?"selected":""}>Term ${t}</option>`).join("")}</select>
       <select id="sW">${[...Array(10)].map((_,i) => `<option value="${i+1}" ${i+1===W?"selected":""}>Week ${i+1}</option>`).join("")}</select></div></div>
@@ -271,28 +314,33 @@ async function friday(){
         <p style="margin-top:.6rem"><span class="pill gA">Group A</span> ${A.map(s => esc(s.n)).join(", ") || "—"}</p><p style="margin-top:.3rem"><span class="pill gB">Group B</span> ${B.map(s => esc(s.n)).join(", ") || "—"}</p></div>
         <div><h3>This week's check</h3>${c ? `<ol class="qlist">${c.q.map(q => `<li>${esc(q[1])}</li>`).join("")}<li><b>Writing (max 300 words):</b> ${esc(c.w.p)}</li></ol>` : `<p class="err">No check written for this week.</p>`}</div></div>
       ${rec ? `<div class="ok">Saved in your ${store.kind==="folder"?"folder":"browser"}: ${Object.values(rec.subs||{}).filter(s => s.status === "in").length} handed in for ${tid(T,W)}.</div>` : ""}
-      <div class="row" style="margin-top:1rem">${live.code ? "" : `<button class="btn go" id="open" ${db && c ? "" : "disabled"}>▶ Open the check for students</button>`}</div>
+      <div class="row" style="margin-top:1rem">${live.code ? "" : `<button class="btn go" id="open" ${db && c ? "" : "disabled"}>▶ Open the check for students</button><button class="btn" id="openQ" ${db && QUIZ(T,W) ? "" : "disabled"}>🧠 Open the 16-question quiz (marks itself)</button>`}</div>
       ${db ? (db.mock ? `<div class="note">Test mode: using a pretend drop box on this computer only (?mock=1).</div>` : "") : `<div class="note">The online drop box isn't connected (firebase-config.js).</div>`}</div>
+    <div class="card"><h2>Played the Live Class Quiz instead?</h2><p class="sub">Type that game's room code to save the scores. You can match each player to a student before saving.</p>
+      <div class="row" style="margin-top:.6rem"><input type="text" id="room" placeholder="Room code" style="width:10rem;text-transform:uppercase"><button class="btn ghost" id="imp" ${db ? "" : "disabled"}>Get scores</button></div><div id="impBox"></div></div>
     <div id="liveBox"></div>`;
+    $("#imp").onclick = () => importGame($("#room").value.trim().toUpperCase());
+    const oq = $("#openQ"); if (oq) oq.onclick = () => openCheck(T, W, "quiz");
     $("#sT").onchange = e => { if (live.code) return alert("Finish the open check first."); T = +e.target.value; localStorage.setItem("wc-tw", JSON.stringify({T,W})); draw(); };
     $("#sW").onchange = e => { if (live.code) return alert("Finish the open check first."); W = +e.target.value; localStorage.setItem("wc-tw", JSON.stringify({T,W})); draw(); };
     const op = $("#open"); if (op) op.onclick = () => openCheck(T, W);
-    const rs = $("#resume"); if (rs) rs.onclick = () => { const o = sessions.open[0]; resume(o.code, o.T, o.W); };
+    const rs = $("#resume"); if (rs) rs.onclick = () => { const o = sessions.open[0]; resume(o.code, o.T, o.W, o.mode); };
     if (live.code) drawLive();
   };
   draw();
 }
-async function openCheck(T, W){
+async function openCheck(T, W, mode = "check"){
   const AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; const code = [...crypto.getRandomValues(new Uint8Array(5))].map(x => AB[x % AB.length]).join("");
   const roster = {};
   for (const s of cls.students) roster[s.id] = { n: s.n, g: s.g, h: await sha(cls.salt + "|" + s.id + "|" + s.pin) };
-  try { await db.set(db.root + code + "/meta", { T, W, open: true, created: Date.now(), salt: cls.salt, roster }); }
+  const prior = mode === "quiz" ? await store.read("quiz/" + tid(T,W) + ".json") : null;
+  try { await db.set(db.root + code + "/meta", { T, W, mode, open: true, created: Date.now(), salt: cls.salt, roster, done: Object.keys(prior?.subs || {}) }); }
   catch(e) { alert("Couldn't open the drop box: " + e.message + "\n\nIf this keeps happening, the database rules may need the 'wcheck' path allowed — see SETUP.md."); return; }
-  const ss = (await store.read("sessions.json")) || { open: [] }; ss.open.push({ code, T, W, opened: Date.now() }); await store.write("sessions.json", ss);
-  resume(code, T, W);
+  const ss = (await store.read("sessions.json")) || { open: [] }; ss.open.push({ code, T, W, mode, opened: Date.now() }); await store.write("sessions.json", ss);
+  resume(code, T, W, mode);
 }
-function resume(code, T, W){
-  Object.assign(live, { code, T, W, subs: {} });
+function resume(code, T, W, mode = "check"){
+  Object.assign(live, { code, T, W, mode, subs: {} });
   localStorage.setItem("wc-tw", JSON.stringify({ T, W }));
   live.unsub && live.unsub();
   live.unsub = db.onValue(db.root + code + "/subs", v => { live.subs = v || {}; drawLive(); autosave(); });
@@ -302,6 +350,7 @@ let saveT = null;
 function autosave(){ clearTimeout(saveT); saveT = setTimeout(collect, 1500); }
 async function collect(){
   if (!live.code) return;
+  if (live.mode === "quiz") return collectQuiz();
   const name = "checks/" + tid(live.T, live.W) + ".json", c = CHECK(live.T, live.W);
   const rec = (await store.read(name)) || { type: "writing-check-record", T: live.T, W: live.W, title: c.t, codes: [], subs: {} };
   if (!rec.codes.includes(live.code)) rec.codes.push(live.code);
@@ -316,6 +365,37 @@ async function collect(){
   }
   rec.saved = new Date().toISOString(); await store.write(name, rec);
   const el = $("#savedMsg"); if (el) el.textContent = "Saved to your " + (store.kind === "folder" ? "folder" : "browser") + " at " + new Date().toLocaleTimeString();
+}
+function quizMark(T, W, picks){ return QUIZ(T,W).reduce((n, q, i) => n + ((picks || [])[i] === q.correct ? 1 : 0), 0); }
+async function collectQuiz(){
+  const { T, W, subs } = live;
+  await TR.update(store, "quiz/" + tid(T,W) + ".json", () => ({ type: "writing-quiz", T, W, subs: {} }), o => {
+    for (const [id, s] of Object.entries(subs)) {
+      if (s.status !== "in" || o.subs[id]) continue;          // the first finished attempt is the one that counts
+      o.subs[id] = { score: quizMark(T,W,s.picks), total: QUIZ(T,W).length, picks: s.picks, at: new Date(s.at || Date.now()).toISOString(), source: "ipad" };
+    }
+  });
+  const el = $("#savedMsg"); if (el) el.textContent = "Scores marked and saved at " + new Date().toLocaleTimeString();
+}
+async function importGame(code){
+  const box = $("#impBox"); if (!code) return;
+  let room = null; try { room = await db.get("rooms/" + code); } catch(e) {}
+  if (!room?.meta) { box.innerHTML = `<p class="err">No game found with that code.</p>`; return; }
+  const T = +room.meta.term, W = +room.meta.week;
+  const players = Object.values(room.players || {}).map(p => { const keys = Object.keys(p).filter(k => /^a\d+$/.test(k));
+    return { name: p.name || "?", answered: keys.length, score: keys.reduce((n,k) => n + p[k], 0) }; });
+  const norm = x => String(x).trim().toLowerCase(), guess = n => cls.students.find(s => norm(s.n) === norm(n)) || (m => m.length === 1 ? m[0] : null)(cls.students.filter(s => norm(s.n).split(" ")[0] === norm(n).split(" ")[0]));
+  const usable = players.filter(p => p.answered);
+  if (!usable.length) { box.innerHTML = `<p class="err">That game has no right/wrong answers to read. Games played before today's update only kept speed points.</p>`; return; }
+  box.innerHTML = `<p style="margin-top:.6rem"><b>${TR.tid(T,W)}</b> · check each match, then save.</p><table><tr><th>Name typed in the game</th><th>Score</th><th>Student</th></tr>
+    ${usable.map((p,i) => { const g = guess(p.name); return `<tr><td>${esc(p.name)}</td><td>${p.score}/16${p.answered < 16 ? ` <span class="sub">(answered ${p.answered})</span>` : ""}</td><td><select data-p="${i}"><option value="">Don't save</option>${cls.students.map(s => `<option value="${s.id}" ${g?.id===s.id?"selected":""}>${esc(s.n)}</option>`).join("")}</select></td></tr>`; }).join("")}</table>
+    <button class="btn go" id="impSave" style="margin-top:.6rem">Save scores</button>`;
+  $("#impSave").onclick = async () => { let n = 0;
+    await TR.update(store, "quiz/" + tid(T,W) + ".json", () => ({ type: "writing-quiz", T, W, subs: {} }), o => {
+      box.querySelectorAll("[data-p]").forEach(sel => { if (!sel.value) return; const p = usable[+sel.dataset.p];
+        o.subs[sel.value] = { score: p.score, total: 16, at: new Date(room.meta.startedAt || Date.now()).toISOString(), source: "live game" }; n++; }); });
+    box.innerHTML = `<div class="ok">Saved ${n} score${n === 1 ? "" : "s"} for ${tid(T,W)}.</div>`;
+  };
 }
 function snapQuestions(T, W){ const c = CHECK(T, W); if (!c) return null;
   return { title: c.t, parts: c.q.map(q => q[1]).concat(["Writing piece (max 300 words): " + c.w.p]), tryToShow: c.w.show }; }
@@ -335,22 +415,22 @@ function drawLive(){
   box.innerHTML = `<div class="card"><div class="grid2"><div><h2>Students: go to</h2><p style="font-size:1.1rem"><b>${esc(studentURL())}</b></p>
       <p style="margin:.6rem 0 .3rem">and type the code:</p><div class="code-big">${live.code}</div></div>
       <div style="text-align:center"><div class="qrbox" id="qr"></div><p class="sub">Or scan with the iPad camera</p></div></div></div>
-    <div class="card"><div class="row" style="justify-content:space-between"><h2>Live: ${n} of ${S.length} handed in</h2>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2>Live ${live.mode === "quiz" ? "quiz" : "check"}: ${n} of ${S.length} handed in</h2>
       <div class="row"><button class="btn ghost" id="col">💾 Save now</button><button class="btn warn" id="fin">✔ Finish & delete the online copy</button></div></div>
       <p class="sub" id="savedMsg">Everything is saved to your ${store.kind === "folder" ? "folder" : "browser"} automatically as it arrives.</p>
-      <table style="margin-top:.6rem"><tr><th>Student</th><th>Group</th><th>Status</th><th>Words (1·2·3·writing)</th></tr>
+      <table style="margin-top:.6rem"><tr><th>Student</th><th>Group</th><th>Status</th><th>${live.mode === "quiz" ? "Score" : "Words (1·2·3·writing)"}</th></tr>
       ${S.map(s => { const x = live.subs[s.id] || {}; const st = x.status === "in" ? `<span class="st-in">✓ handed in</span>` : x.status === "writing" ? `<span class="st-writing">✏️ writing…</span>` : `<span class="st-none">not started</span>`;
-        return `<tr><td>${esc(s.n)}</td><td><span class="pill g${s.g}">${s.g}</span></td><td>${st}</td><td class="sub">${(x.a||[]).map(countWords).join(" · ")}</td></tr>`; }).join("")}</table></div>`;
+        return `<tr><td>${esc(s.n)}</td><td><span class="pill g${s.g}">${s.g}</span></td><td>${st}</td><td class="sub">${live.mode === "quiz" ? (x.status === "in" ? quizMark(live.T, live.W, x.picks) + "/16" : x.picks ? Object.keys(x.picks).length + " answered" : "") : (x.a||[]).map(countWords).join(" · ")}</td></tr>`; }).join("")}</table></div>`;
   try { new QRCode($("#qr"), { text: url, width: 170, height: 170 }); } catch(e) {}
   $("#col").onclick = collect;
   $("#fin").onclick = async () => {
     const out = S.filter(s => (live.subs[s.id]||{}).status !== "in").map(s => s.n);
     if (out.length && !confirm("Not handed in yet: " + out.join(", ") + ".\n\nTheir unfinished work will still be saved. Finish now?")) return;
-    await collect(); await freezeUnfinished(); live.unsub && live.unsub(); live.unsub = null;
+    await collect(); if (live.mode !== "quiz") await freezeUnfinished(); live.unsub && live.unsub(); live.unsub = null;
     try { await db.set(db.root + live.code, null); } catch(e) { alert("Saved on your computer, but couldn't delete the online copy: " + e.message); }
     const ss = (await store.read("sessions.json")) || { open: [] }; ss.open = ss.open.filter(o => o.code !== live.code); await store.write("sessions.json", ss);
     const T = live.T, W = live.W; live.code = null; alert("Done! " + tid(T,W) + " is saved, and the online copy has been deleted.");
-    go("results");
+    go(live.mode === "quiz" ? "sheet" : "results");
   };
 }
 
@@ -516,71 +596,22 @@ function viewAnswers(rec){
 /* =====================================================================
    PROGRESS: graphs + explanation per student, from the imported results
    ===================================================================== */
-async function allResults(){ const out = []; for (const n of await store.list("results/")) { const r = await store.read(n); if (r) out.push(r); }
-  return out.sort((a,b) => (a.term*100+a.week) - (b.term*100+b.week)); }
-function studentSeries(all, id){ return all.map(r => { const s = r.students.find(x => x.id === id); return s ? { r, s } : null; }).filter(Boolean); }
-const L1 = l => String(l||"N").trim().charAt(0).toUpperCase();
-function lineChart(points, w, h){
-  // points: [{label, v (1-3 or null)}]
-  const pad = 36, n = points.length, X = i => pad + (n < 2 ? (w - 2*pad)/2 : i * (w - 2*pad) / (n - 1)), Y = v => h - pad - (v - 1) * (h - 2*pad) / 2;
-  const valid = points.map((p,i) => p.v ? [X(i), Y(p.v)] : null).filter(Boolean);
-  return `<svg class="chart" viewBox="0 0 ${w} ${h}">
-    ${[[3,"Flying","#A98BFF"],[2,"Achieved","#5BD48A"],[1,"Developing","#FFB85C"]].map(([v,t,c]) => `<line x1="${pad}" x2="${w-pad/2}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-width="2" stroke-dasharray="5 5"/><text x="4" y="${Y(v)+4}" font-size="11" fill="#555">${t.charAt(0)}</text>`).join("")}
-    ${valid.length > 1 ? `<polyline points="${valid.map(p => p.join(",")).join(" ")}" fill="none" stroke="#14121F" stroke-width="3"/>` : ""}
-    ${points.map((p,i) => `${p.v ? `<circle cx="${X(i)}" cy="${Y(p.v)}" r="7" fill="${["","#FFB85C","#5BD48A","#A98BFF"][p.v]}" stroke="#14121F" stroke-width="2.5"><title>${esc(p.label)}</title></circle>` : ""}
-      <text x="${X(i)}" y="${h-10}" font-size="11" text-anchor="middle" fill="#555">${esc(p.label)}</text>`).join("")}</svg>`;
-}
 function barChart(rows, w, h){ // rows: [{label, D,A,F,N}]
   const pad = 30, bw = Math.min(46, (w - 2*pad) / Math.max(1, rows.length) - 10);
   return `<svg class="chart" viewBox="0 0 ${w} ${h}">${rows.map((r,i) => { const tot = r.D + r.A + r.F + r.N || 1, x = pad + i * ((w - 2*pad) / rows.length) + 5; let y = h - pad;
     return ["D","A","F","N"].map(k => { const hh = (h - 2*pad) * r[k] / tot; y -= hh; return hh ? `<rect x="${x}" y="${y}" width="${bw}" height="${hh}" fill="var(--${k})" stroke="#14121F" stroke-width="1.5"><title>${r.label}: ${r[k]} ${LV[k]}</title></rect>` : ""; }).join("") +
       `<text x="${x + bw/2}" y="${h-10}" font-size="11" text-anchor="middle" fill="#555">${esc(r.label)}</text>`; }).join("")}</svg>`;
 }
-function explain(name, ser){
-  if (!ser.length) return `${esc(name)} has no analysed checks yet.`;
-  const v = ser.map(x => LVN[L1(x.s.overall)] || null).filter(Boolean), cnt = { D:0, A:0, F:0, N:0 };
-  ser.forEach(x => cnt[L1(x.s.overall)] = (cnt[L1(x.s.overall)]||0) + 1);
-  const avg = a => a.reduce((p,c) => p + c, 0) / (a.length || 1);
-  let trend = "";
-  if (v.length >= 4) { const k = Math.min(3, Math.floor(v.length/2)), a = avg(v.slice(0,k)), b = avg(v.slice(-k)); trend = b - a > .25 ? "Their results are <b>rising</b> — recent checks are stronger than the early ones." : a - b > .25 ? "Recent checks are <b>lower than earlier ones</b> — worth a conversation or some extra support." : "Their results have been <b>steady</b>."; }
-  const met = cnt.A + cnt.F;
-  // skill-level detail: which rubric skills tend to be D vs F
-  const lows = [], highs = [];
-  ser.forEach(x => (x.s.skills||[]).forEach((k,i) => { const l = L1(k.level), sk = (RUB(x.r.term, x.r.week)||{r:[]}).r[i]; if (!sk) return; if (l === "D") lows.push(sk[0]); if (l === "F") highs.push(sk[0]); }));
-  return `${esc(name)} has done <b>${ser.length}</b> analysed check${ser.length>1?"s":""}: <b>${met}</b> at Achieved or Flying (${cnt.F} Flying), ${cnt.D} Developing${cnt.N ? ", " + cnt.N + " without enough evidence" : ""}. ${trend}
-    ${highs.length ? `<br><br><b>Flying in:</b> ${[...new Set(highs)].slice(-4).map(esc).join(" · ")}` : ""}${lows.length ? `<br><b>Still developing:</b> ${[...new Set(lows)].slice(-4).map(esc).join(" · ")}` : ""}`;
-}
 async function progress(sid){
-  const all = await allResults(), S = cls.students;
-  if (sid) { const recs = {}; for (const r of all) recs[tid(r.term, r.week)] = await store.read("checks/" + tid(r.term, r.week) + ".json"); return report(sid, all, recs); }
-  const labels = all.map(r => tid(r.term, r.week));
-  const rows = all.map(r => { const c = { label: tid(r.term, r.week), D:0, A:0, F:0, N:0 }; r.students.forEach(s => c[L1(s.overall)] = (c[L1(s.overall)]||0) + 1); return c; });
-  app.innerHTML = `<div class="card"><h1>Progress</h1><p class="sub">Built from the results files Claude made. Click a student to see their graphs and the story of their progress.</p>
-    ${all.length ? `<h3>Whole class — overall levels each week</h3>${barChart(rows, Math.max(500, rows.length * 70), 240)}
-    <p class="sub" style="margin-top:.3rem"><span class="lv D">D</span> Developing · <span class="lv A">A</span> Achieved · <span class="lv F">F</span> Flying · <span class="lv N">N</span> not enough evidence</p>` : `<div class="note">No results yet. Add a results file from Claude in the "Claude & results" tab.</div>`}</div>
-    ${all.length ? `<div class="card" style="overflow-x:auto"><table><tr><th>Student</th>${labels.map(l => `<th>${l}</th>`).join("")}<th></th></tr>
-      ${S.map(s => `<tr><td><b>${esc(s.n)}</b></td>${all.map(r => { const x = r.students.find(y => y.id === s.id); return `<td>${x ? lv(x.overall) : "<span class='sub'>—</span>"}</td>`; }).join("")}
-      <td><button class="btn ghost" style="padding:.25rem .7rem" data-rep="${s.id}">Report →</button></td></tr>`).join("")}</table></div>` : ""}`;
-  app.querySelectorAll("[data-rep]").forEach(b => b.onclick = () => { location.hash = "report=" + b.dataset.rep; progress(b.dataset.rep); });
-}
-function report(sid, all, recs){ recs = recs || {};
-  const st = cls.students.find(s => s.id === sid) || { n: sid, id: sid }, ser = studentSeries(all, sid);
-  const pts = ser.map(x => ({ label: tid(x.r.term, x.r.week), v: LVN[L1(x.s.overall)] || null }));
-  const sk = { D:0, A:0, F:0, N:0 }; ser.forEach(x => (x.s.skills||[]).forEach(k => sk[L1(k.level)] = (sk[L1(k.level)]||0) + 1));
-  const html = `<div class="card"><div class="row" style="justify-content:space-between"><div><h1>${esc(st.n)} — writing progress</h1><p class="sub">Friday Writing Checks · ${ser.length} analysed</p></div>
-      <div class="row"><button class="btn ghost" id="back">← All students</button><button class="btn ghost" id="cp">🔗 Copy link</button><button class="btn" id="pr">🖨 Print / save PDF</button></div></div>
-    <div class="grid2" style="margin-top:1rem"><div><h3>Overall level each week</h3>${pts.length ? lineChart(pts, Math.max(420, pts.length * 70), 230) : "<p class='sub'>No results yet.</p>"}</div>
-      <div><h3>Every skill assessed so far</h3><div style="max-width:240px">${barChart([{ label: "All skills", ...sk }], 220, 230)}</div><p class="sub">${sk.F} Flying · ${sk.A} Achieved · ${sk.D} Developing${sk.N ? " · " + sk.N + " not enough evidence" : ""}</p></div></div>
-    <h3 style="margin-top:1rem">What this shows</h3><p>${explain(st.n, ser)}</p></div>
-    ${ser.slice().reverse().map(x => { const r = RUB(x.r.term, x.r.week) || { r: [] };
-      return `<div class="card"><div class="row" style="justify-content:space-between"><h2>${tid(x.r.term, x.r.week)} · ${esc(x.r.title || "")}</h2>${lv(x.s.overall)}</div>
-      <table>${r.r.map((k,i) => { const s = (x.s.skills||[])[i] || {}; return `<tr><td style="width:45%">${esc(k[0])}</td><td>${lv(s.level)}</td><td>${esc(s.comment||"")}${s.evidence ? `<div class="sub" style="font-style:italic">"${esc(s.evidence)}"</div>` : ""}</td></tr>`; }).join("")}</table>
-      ${(x.s.wellDone||[]).length ? `<p style="margin-top:.5rem">⭐ <b>Well done:</b> ${x.s.wellDone.map(esc).join(" ")}</p>` : ""}${(x.s.nextSteps||[]).length ? `<p>➜ <b>Next steps:</b> ${x.s.nextSteps.map(esc).join(" ")}</p>` : ""}${x.s.teacherNote ? `<p class="sub">Teacher note: ${esc(x.s.teacherNote)}</p>` : ""}
-      ${(() => { const rec = recs[tid(x.r.term, x.r.week)], s = rec && rec.subs && rec.subs[sid]; return s ? `<details class="ev" style="margin-top:.6rem"><summary style="cursor:pointer;font-weight:700">📄 What ${esc(st.n)} wrote (evidence)</summary>${evidenceHTML(rec, s, false)}</details>` : `<p class="sub" style="margin-top:.4rem">Their writing for this week isn't in this data folder.</p>`; })()}</div>`; }).join("")}`;
-  app.innerHTML = html;
-  $("#back").onclick = () => { location.hash = ""; progress(); };
-  $("#cp").onclick = () => { const u = location.href.split("#")[0] + "#report=" + sid; navigator.clipboard && navigator.clipboard.writeText(u); alert("Link copied:\n" + u + "\n\nIt opens this report on this computer (after you log in)."); };
-  $("#pr").onclick = () => printHTML(`<div class="pa">${app.innerHTML.replace(/<button[^>]*>.*?<\/button>/g, "").replace(/<details class="ev"/g, '<details open class="ev"')}</div>`);
+  if (sid) return TR.studentView(trackerCtx(), sid);
+  const data = await TR.loadAll(store), S = trackerCtx().students;
+  const rows = [];
+  for (let T=1; T<=4; T++) for (let W=1; W<=10; W++) { const c = { label: tid(T,W), D:0, A:0, F:0, N:0 }; S.forEach(st => { const l = TR.cell(data,T,W,st.id).overall; if (l in c && l !== "label") c[l]++; }); if (c.D+c.A+c.F+c.N) rows.push(c); }
+  app.innerHTML = `<div class="card"><h1>Progress</h1><p class="sub">Click a student to see their graphs and what they achieved, and when.</p>
+    ${rows.length ? `<h3>Whole class: overall levels each week</h3>${barChart(rows, Math.max(500, rows.length * 70), 240)}
+    <p class="sub" style="margin-top:.3rem"><span class="lv D">D</span> Developing · <span class="lv A">A</span> Achieved · <span class="lv F">F</span> Flying · <span class="lv N">N</span> not enough evidence</p>` : `<div class="note">No marks yet. Use the Spreadsheet tab, or add a results file from Claude.</div>`}
+    <div class="row" style="margin-top:1rem">${S.map(st => `<button class="btn ghost" data-rep="${st.id}">${esc(st.n)}</button>`).join("")}</div></div>`;
+  app.querySelectorAll("[data-rep]").forEach(b => b.onclick = () => trackerCtx().openStudent(b.dataset.rep));
 }
 
 /* =====================================================================
@@ -589,12 +620,12 @@ function report(sid, all, recs){ recs = recs || {};
 async function dataView(){
   app.innerHTML = `<div class="card"><h1>My data</h1>
     <p>${store.kind === "folder" ? `Everything is saved as files in the folder <b>${esc(store.dir.name)}</b> on this computer:` : "Everything is saved inside this browser on this computer."}</p>
-    <ul class="qlist"><li><b>wc-key.json</b> — your password lock (scrambled)</li><li><b>class.json</b> — names, groups and PINs</li><li><b>checks/</b> — every student's answers, one file per week</li><li><b>results/</b> — the results files from Claude (these build the progress graphs)</li></ul>
+    <ul class="qlist"><li><b>wc-key.json</b> — your password lock (scrambled)</li><li><b>class.json</b> — names, groups and PINs</li><li><b>checks/</b> — every student's answers, one file per week</li><li><b>results/</b> — the results files from Claude</li><li><b>marks/</b> — your dropdown marks and notes</li><li><b>quiz/</b> — quiz scores</li></ul>
     <h3>Use it on another computer</h3><p>${store.kind === "folder" ? "Copy the whole folder across (USB, AirDrop or a school drive), open this page in Chrome there, and choose the folder." : "Download a backup below, then on the other computer choose \"Moving from another computer?\" and restore it."}</p>
     <div class="row" style="margin-top:.8rem"><button class="btn" id="bk">⬇ Download a full backup</button><button class="btn ghost" id="sw">Change where data is kept</button></div>
     <div class="note">Online, only the short-term drop box is used — and only while a check is open. Finishing a check deletes it from there.</div></div>`;
   $("#bk").onclick = async () => { const files = {}; for (const n of ["wc-key.json", "class.json", "sessions.json"]) { const o = await store.read(n); if (o) files[n] = o; }
-    for (const d of ["checks/", "results/"]) for (const n of await store.list(d)) files[n] = await store.read(n);
+    for (const d of ["checks/", "results/", "marks/", "quiz/"]) for (const n of await store.list(d)) files[n] = await store.read(n);
     download("writing-check-backup-" + new Date().toISOString().slice(0,10) + ".json", JSON.stringify({ type: "writing-check-backup", v: 1, made: new Date().toISOString(), files }, null, 1), "application/json"); };
   $("#sw").onclick = () => { if (!confirm("Choose a different place? Your current data stays where it is (download a backup first if you want to bring it).")) return; localStorage.removeItem("wc-mode"); sessionStorage.removeItem("wc-ok"); location.reload(); };
 }
